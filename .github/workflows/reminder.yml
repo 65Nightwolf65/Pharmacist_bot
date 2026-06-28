@@ -1,0 +1,27 @@
+name: Pill Reminder
+
+on:
+  schedule:
+    - cron: '0 2 * * *'  # каждый день в 02:00 UTC+0 = 02:00 МСК (UTC+3 зимой / UTC+3 летом)
+  workflow_dispatch:      # кнопка ручного запуска для тестирования
+
+jobs:
+  send-reminder:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install python-telegram-bot==21.6
+
+      - name: Send reminder
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+        run: python bot.py
