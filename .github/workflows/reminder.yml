@@ -2,8 +2,8 @@ name: Pill Reminder
 
 on:
   schedule:
-    - cron: '41 0 * * *'  # каждый день в 02:00 UTC+0 = 02:00 МСК (UTC+3 зимой / UTC+3 летом)
-  workflow_dispatch:      # кнопка ручного запуска для тестирования
+    - cron: '0 * * * *'
+  workflow_dispatch:
 
 jobs:
   send-reminder:
