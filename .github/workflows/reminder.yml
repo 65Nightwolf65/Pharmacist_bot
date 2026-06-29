@@ -2,7 +2,7 @@ name: Pill Reminder
 
 on:
   schedule:
-    - cron: '4 1 * * *'
+    - cron: '12 1 * * *'
   workflow_dispatch:
 
 jobs:
