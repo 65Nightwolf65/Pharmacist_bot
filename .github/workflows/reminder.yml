@@ -5,7 +5,18 @@ on:
   schedule:
     - cron: '0 0 * * *'
     - cron: '30 11 * * *'
+
   workflow_dispatch:
+    inputs:
+      reminder_mode:
+        description: 'Какое напоминание отправить'
+        required: true
+        type: choice
+        options:
+          - auto
+          - morning
+          - evening
+        default: auto
 
 jobs:
   send-reminder:
@@ -26,4 +37,5 @@ jobs:
         env:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           CHAT_ID: ${{ secrets.CHAT_ID }}
+          REMINDER_MODE: ${{ inputs.reminder_mode }}
         run: python bot.py
