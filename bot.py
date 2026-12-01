@@ -38,7 +38,10 @@ def worker_request(payload):
     request = Request(
         WORKER_URL,
         data=data,
-        headers={"Content-Type": "application/json"},
+        headers={
+    "Content-Type": "application/json",
+    "User-Agent": "PillReminder/1.0",
+},
         method="POST",
     )
 
