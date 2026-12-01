@@ -264,10 +264,18 @@ async def main():
 
     reminder_type = "morning" if is_morning else "evening"
 
-    if is_morning:
-        text = random.choice(MORNING_MESSAGES)
-    else:
-        text = random.choice(EVENING_MESSAGES)
+    messages = MORNING_MESSAGES if is_morning else EVENING_MESSAGES
+
+    selection = await asyncio.to_thread(
+        worker_request,
+        {
+            "action": "choose_message",
+            "reminder_type": reminder_type,
+            "messages": messages,
+        }
+    )
+
+    text = selection["message"]
 
     # Удаляем предыдущее напоминание или подтверждение
     await asyncio.to_thread(
