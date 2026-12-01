@@ -1,10 +1,16 @@
+
 import os
 import asyncio
 import random
+import json
+from urllib.request import Request, urlopen
+
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Bot
 
-TOKEN   = os.environ["BOT_TOKEN"]
+TOKEN = os.environ["BOT_TOKEN"]
 CHAT_ID = int(os.environ["CHAT_ID"])
+
+WORKER_URL = "https://pill-reminder.ske-sakh.workers.dev"
 
 PILL_MESSAGES = [
     "Доброе утро, Маргоша! ☀️ Таблеточки ждут тебя 💊",
@@ -24,16 +30,59 @@ PILL_MESSAGES = [
     "Дракоша, не прячься под одеялом! 🐉 Сначала таблетки, потом всё остальное 💊",
 ]
 
+
+def worker_request(payload):
+    data = json.dumps(payload).encode("utf-8")
+
+    request = Request(
+        WORKER_URL,
+        data=data,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+
+    with urlopen(request, timeout=20) as response:
+        result = json.loads(response.read().decode("utf-8"))
+
+    if not result.get("ok"):
+        raise RuntimeError(f"Worker error: {result}")
+
+    return result
+
+
 async def main():
     bot = Bot(token=TOKEN)
+
+    # Удаляем предыдущее напоминание или подтверждение
+    await asyncio.to_thread(
+        worker_request,
+        {"action": "prepare"}
+    )
+
     text = random.choice(PILL_MESSAGES)
-    keyboard = [[InlineKeyboardButton("Выпила 💊", callback_data="pill_taken")]]
-    await bot.send_message(
+    keyboard = [[
+        InlineKeyboardButton("Выпила 💊", callback_data="pill_taken")
+    ]]
+
+    # Отправляем новое напоминание
+    message = await bot.send_message(
         chat_id=CHAT_ID,
         text=text,
         reply_markup=InlineKeyboardMarkup(keyboard),
     )
+
+    # Сохраняем ID отправленного сообщения в Cloudflare KV
+    await asyncio.to_thread(
+        worker_request,
+        {
+            "action": "remember",
+            "message_id": message.message_id,
+        }
+    )
+
     print(f"Отправлено: {text}")
+    print(f"ID сообщения: {message.message_id}")
+
 
 if __name__ == "__main__":
     asyncio.run(main())
