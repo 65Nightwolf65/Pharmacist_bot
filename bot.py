@@ -30,7 +30,7 @@ EVENING_MESSAGES = [
     "Дракоша, день подходит к концу! 🐉 Пора принять магний, 3 капсулы, и 5-HTP, 2 капсулы ❤️",
     "Солнышко, вечерний чек-лист! 🌙 Магний, 3 капсулы; 5-HTP, 2 капсулы. Ты умница!",
     "Маргошенька, время позаботиться о себе перед сном 🌸 Магний, 3 капсулы, и 5-HTP, 2 капсулы!",
-    "Дракося, вечерняя операция начинается! 🐉 Магний, 3 капсулы, 5-HTP, 2 капсулы. Hydra Dominatus!",
+    "Дракося, вечерняя миссия начинается! 🐉 Магний, 3 капсулы, 5-HTP, 2 капсулы.",
     "Любимая, пусть вечер будет спокойным ❤️ Не забудь магний, 3 капсулы, и 5-HTP, 2 капсулы.",
 ]
 
@@ -77,6 +77,8 @@ async def main():
     else:
         is_morning = now.hour < 15
 
+    reminder_type = "morning" if is_morning else "evening"
+
     if is_morning:
         text = random.choice(MORNING_MESSAGES)
     else:
@@ -99,16 +101,18 @@ async def main():
         reply_markup=InlineKeyboardMarkup(keyboard),
     )
 
-    # Сохраняем ID отправленного сообщения в Cloudflare KV
+    # Сохраняем ID сообщения и его тип
     await asyncio.to_thread(
         worker_request,
         {
             "action": "remember",
             "message_id": message.message_id,
+            "reminder_type": reminder_type,
         }
     )
 
     print(f"Режим: {mode}")
+    print(f"Тип напоминания: {reminder_type}")
     print(f"Отправлено: {text}")
     print(f"ID сообщения: {message.message_id}")
 
