@@ -4,6 +4,7 @@ import asyncio
 import random
 import json
 from urllib.request import Request, urlopen
+from urllib.error import HTTPError
 
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Bot
 
@@ -41,8 +42,15 @@ def worker_request(payload):
         method="POST",
     )
 
-    with urlopen(request, timeout=20) as response:
-        result = json.loads(response.read().decode("utf-8"))
+    try:
+        with urlopen(request, timeout=20) as response:
+            result = json.loads(response.read().decode("utf-8"))
+
+    except HTTPError as e:
+        error_body = e.read().decode("utf-8", errors="replace")
+        raise RuntimeError(
+            f"Worker returned HTTP {e.code}: {error_body}"
+        ) from e
 
     if not result.get("ok"):
         raise RuntimeError(f"Worker error: {result}")
