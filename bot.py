@@ -1,3 +1,4 @@
+
 import os
 import asyncio
 import random
@@ -67,14 +68,14 @@ async def main():
     bot = Bot(token=TOKEN)
 
     now = datetime.now(TIMEZONE)
-   mode = os.environ.get("REMINDER_MODE", "auto")
+    mode = os.environ.get("REMINDER_MODE") or "auto"
 
-if mode == "morning":
-    is_morning = True
-elif mode == "evening":
-    is_morning = False
-else:
-    is_morning = now.hour < 15
+    if mode == "morning":
+        is_morning = True
+    elif mode == "evening":
+        is_morning = False
+    else:
+        is_morning = now.hour < 15
 
     if is_morning:
         text = random.choice(MORNING_MESSAGES)
@@ -107,10 +108,10 @@ else:
         }
     )
 
+    print(f"Режим: {mode}")
     print(f"Отправлено: {text}")
     print(f"ID сообщения: {message.message_id}")
 
 
 if __name__ == "__main__":
     asyncio.run(main())
-
